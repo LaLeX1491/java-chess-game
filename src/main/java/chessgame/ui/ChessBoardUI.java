@@ -2,7 +2,6 @@ package chessgame.ui;
 
 import chessgame.engine.ChessGame;
 import chessgame.engine.types.ChessBoard;
-import chessgame.engine.types.ChessColor;
 import chessgame.engine.types.ChessPiece;
 import chessgame.util.Coordinates;
 
