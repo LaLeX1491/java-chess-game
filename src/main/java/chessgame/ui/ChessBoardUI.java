@@ -45,7 +45,7 @@ public class ChessBoardUI extends JPanel {
     private void handleSquareClick(int x, int y) {
         ChessPiece p = game.getBoard().getPiece(x, y);
 
-        boolean contains = moveMarkers.stream().anyMatch(c -> c.getX() == x && c.getY() == y);
+        boolean contains = moveMarkers.contains(new Coordinates(x, y));
         boolean possible = !moveMarkers.isEmpty() && contains;
 
         if(p != null) {

@@ -26,4 +26,13 @@ public class Coordinates {
     public void setY(int y) {
         this.y = y;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if(this == obj) return true;
+        if(!(obj instanceof Coordinates other)) return false;
+
+        return this.getX() == other.getX() &&
+                this.getY() == other.getY();
+    }
 }
