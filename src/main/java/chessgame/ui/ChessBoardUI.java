@@ -1,6 +1,6 @@
 package chessgame.ui;
 
-import chessgame.engine.ChessGame;
+import chessgame.engine.Game;
 import chessgame.engine.types.ChessBoard;
 import chessgame.engine.types.ChessPiece;
 import chessgame.util.Coordinates;
@@ -19,11 +19,11 @@ public class ChessBoardUI extends JPanel {
     private static final Color LIGHT = new Color(240, 217, 181);
     private static final Color DARK = new Color(181, 136, 99);
 
-    private final ChessGame game;
+    private final Game game;
     private ChessPiece selectedPiece = null;
     private final java.util.List<Coordinates> moveMarkers = new ArrayList<>();
 
-    public ChessBoardUI(ChessGame game) {
+    public ChessBoardUI(Game game) {
         this.game = game;
 
         setPreferredSize(new Dimension(

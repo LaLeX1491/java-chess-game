@@ -1,6 +1,6 @@
 package chessgame.ui;
 
-import chessgame.engine.ChessGame;
+import chessgame.engine.Game;
 
 import java.awt.event.*;
 import javax.swing.*;
@@ -9,9 +9,9 @@ public class Window implements ActionListener {
 
     private final JFrame frame;
 
-    private final ChessGame game;
+    private final Game game;
 
-    public Window(ChessGame game) {
+    public Window(Game game) {
         this.game = game;
         frame = new JFrame("Chess");
     }
