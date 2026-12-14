@@ -91,4 +91,50 @@ public class MoveGenerator implements BitBoard {
         return pos < 8;
     }
 
+    private static final class LinearMoveGenerator {
+
+        /**
+         * Generates sliding piece moves by traversing the specified directions
+         * until the board edge or an occupied square is reached.
+         *
+         * @param g game instance containing the board state
+         * @param pos starting position of the piece
+         * @param directions movement directions to traverse
+         * @return bitboard containing all available moves
+         */
+        public static long generateMoves(Game g, int pos, int @NonNull [][] directions) {
+            int file = pos % 8;
+            int rank = pos / 8;
+
+            long availableMoves = 0L;
+
+            for (int[] direction : directions) {
+                int currentFile = file;
+                int currentRank = rank;
+
+                while (true) {
+                    currentFile += direction[0];
+                    currentRank += direction[1];
+
+                    // check for board edge
+                    if(currentFile < 0 || currentFile >= 8 ||
+                            currentRank < 0 || currentRank >= 8) break;
+
+                    int target = currentRank * 8 + currentFile;
+
+                    // stop if a piece of the same color occupies the square
+                    if(g.isOccupied(target, g.isOccupiedByWhite(pos))) break;
+
+                    availableMoves |= 1L << target;
+
+                    // stop after capturing opponents piece
+                    if(g.isOccupied(target)) break;
+                }
+            }
+
+            return availableMoves;
+        }
+
+    }
+
 }
