@@ -14,6 +14,16 @@ public class MoveGenerator implements BitBoard {
 
     private final Game game;
 
+    public long generateMoves(int pos) {
+        if(!game.isOccupied(pos)) return 0L;
+        boolean white = game.isOccupiedByWhite(pos);
+
+        long pawnMoves = generatePawnMoves(pos, white);
+        if(pawnMoves > 1) return generatePawnMoves(pos, white);
+
+        return 0L;
+    }
+
     /**
      * Returns a bitmap with all available pawn moves
      * @param pos current index of the pawn
