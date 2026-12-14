@@ -25,6 +25,10 @@ public class Game {
     private long whiteKing;
     private long blackKing;
 
+    public Game() {
+        init();
+    }
+
     public void init() {
         // init white
         whitePawns = bitboard(8,9,10,11,12,13,14,15);
