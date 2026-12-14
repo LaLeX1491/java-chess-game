@@ -1,15 +1,10 @@
 package chessgame.ui;
 
 import chessgame.engine.Game;
-import chessgame.engine.types.ChessBoard;
-import chessgame.engine.types.ChessPiece;
-import chessgame.util.Coordinates;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.util.ArrayList;
+import java.net.URL;
 
 public class ChessBoardUI extends JPanel {
 
@@ -20,135 +15,84 @@ public class ChessBoardUI extends JPanel {
     private static final Color DARK = new Color(181, 136, 99);
 
     private final Game game;
-    private ChessPiece selectedPiece = null;
-    private final java.util.List<Coordinates> moveMarkers = new ArrayList<>();
+    private final boolean flipped;
 
     public ChessBoardUI(Game game) {
         this.game = game;
+        this.flipped = false;
 
         setPreferredSize(new Dimension(
                 SIZE * TILE_SIZE,
                 SIZE * TILE_SIZE
         ));
-
-        addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                int x = e.getX() / TILE_SIZE;
-                int y = e.getY() / TILE_SIZE;
-
-                if(x >= 0 && x < SIZE && y >= 0 && y < SIZE) handleSquareClick(x, y);
-            }
-        });
     }
 
-    private void handleSquareClick(int x, int y) {
-        ChessPiece p = game.getBoard().getPiece(x, y);
-
-        boolean contains = moveMarkers.contains(new Coordinates(x, y));
-        boolean possible = !moveMarkers.isEmpty() && contains;
-
-        if(p != null) {
-            if(p.getColor() == game.getCurrentTurn()) {
-                handleSelect(p);
-            } else {
-                if(!possible) return;
-                handleCapture(this.selectedPiece, p);
-            }
-        } else {
-            if(!moveMarkers.isEmpty()) {
-                if(!possible) return;
-                handleMove(this.selectedPiece, x, y);
-            }
-        }
-    }
-
-    private void handleSelect(ChessPiece p) {
-        if (selectedPiece == p) {
-            selectedPiece = null;
-            moveMarkers.clear();
-        } else {
-            selectedPiece = p;
-            moveMarkers.clear();
-            moveMarkers.addAll(p.getAvailableSquares());
-        }
-
-        repaint();
-    }
-
-    private void handleMove(ChessPiece p, int x, int y) {
-        p.movePiece(x, y);
-        game.toggleCurrentTurn();
-        this.selectedPiece = null;
-        moveMarkers.clear();
-        repaint();
-    }
-
-    private void handleCapture(ChessPiece attacker, ChessPiece captured) {
-        handleMove(attacker, captured.getX(), captured.getY());
-    }
-
-    // util methods
+    // draw methods
 
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
-        ChessBoard board = game.getBoard();
-
+        // draw chess board
         for (int y = 0; y < SIZE; y++) {
             for (int x = 0; x < SIZE; x++) {
-
                 g.setColor((x + y) % 2 == 0 ? LIGHT : DARK);
-
                 g.fillRect(
                         x * TILE_SIZE,
                         y * TILE_SIZE,
                         TILE_SIZE,
                         TILE_SIZE
                 );
-
-                ChessPiece piece = board.getPiece(x, y);
-
-                if (piece != null) {
-                    Image img = loadPiece(piece.getIconUrl());
-
-                    g.drawImage(
-                            img,
-                            x * TILE_SIZE,
-                            y * TILE_SIZE,
-                            TILE_SIZE,
-                            TILE_SIZE,
-                            this
-                    );
-                }
             }
         }
 
-        // draws the markers
-        for (Coordinates c : moveMarkers) {
-            int x = c.getX() * TILE_SIZE;
-            int y = c.getY() * TILE_SIZE;
+        // draw pieces
+        drawPieces(g);
+    }
 
-            g.setColor(new Color(0, 255, 0, 80));
-            ChessPiece p = board.getPiece(c.getX(), c.getY());
-            if(p != null && !p.getColor().equals(game.getCurrentTurn())) g.setColor(new Color(255, 0, 0, 90));
+    private void drawPieces(Graphics g) {
+        // draw white pieces
+        drawPiece(g, game.getWhitePawns(), "/pieces/pl.png");
+        drawPiece(g, game.getWhiteKnights(), "/pieces/nl.png");
+        drawPiece(g, game.getWhiteBishops(), "/pieces/bl.png");
+        drawPiece(g, game.getWhiteRooks(), "/pieces/rl.png");
+        drawPiece(g, game.getWhiteQueens(), "/pieces/ql.png");
+        drawPiece(g, game.getWhiteKing(), "/pieces/kl.png");
+        // draw black pieces
+        drawPiece(g, game.getBlackPawns(), "/pieces/pd.png");
+        drawPiece(g, game.getBlackKnights(), "/pieces/nd.png");
+        drawPiece(g, game.getBlackBishops(), "/pieces/bd.png");
+        drawPiece(g, game.getBlackRooks(), "/pieces/rd.png");
+        drawPiece(g, game.getBlackQueens(), "/pieces/qd.png");
+        drawPiece(g, game.getBlackKing(), "/pieces/kd.png");
+    }
 
-            int markerSize = TILE_SIZE / 4;
+    // draws the bitboard onto the gui
+    private void drawPiece(Graphics g, long bitboard, String imgUrl) {
+        while (bitboard != 0L) {
 
-            g.fillOval(
-                    x + (TILE_SIZE - markerSize) / 2,
-                    y + (TILE_SIZE - markerSize) / 2,
-                    markerSize,
-                    markerSize
-            );
+            int square = Long.numberOfTrailingZeros(bitboard);
+
+            int x = square % 8;
+            int y = square / 8;
+
+            if(flipped) {
+                x = 7 - x;
+                y = 7 - y;
+            }
+
+            g.drawImage(loadPiece(imgUrl), x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, this);
+
+            bitboard &= bitboard - 1;
         }
     }
 
     private Image loadPiece(String url) {
         try {
+            URL resource = getClass().getResource(url);
+            assert resource != null;
             return new ImageIcon(
-                    getClass().getResource(url)
+                    resource
             ).getImage();
         } catch (Exception e) {
             throw new IllegalStateException("Could not load piece: " + url, e);
