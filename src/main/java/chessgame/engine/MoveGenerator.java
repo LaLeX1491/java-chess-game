@@ -138,30 +138,50 @@ public record MoveGenerator(Game game) implements BitBoard {
     }
 
     /**
-     * Returns a bitmap with all available pawn moves
+     * Generates all possible pawn moves, including forward moves and captures.
      *
-     * @param pos   current index of the pawn
-     * @param white if the pawn is white or black
-     * @return long (bitmap) with all available moves
+     * @param pos   position of the pawn
+     * @param white whether the pawn is white or black
+     * @return bitboard containing all available moves
      */
     public long generatePawnMoves(int pos, boolean white) {
-        long availableMoves = 0L;
-        int file = pos % 8;
-        int m = white ? 1 : -1;
+        long pawn = 1L << pos;
+        long moves = 0L;
 
-        if (!isPawnAtEnd(pos, white)) {
-            // checks 1 forward move
-            if (!game.isOccupied(pos + (m * 8))) availableMoves |= bitboard(pos + (m * 8));
-            // checks 2 forward move
-            if (!game.isOccupied(pos + (m * 8)) && !game.isOccupied(pos + (m * 16)) && isPawnOnStartingPosition(pos, white))
-                availableMoves |= bitboard(pos + (m * 16));
+        long ownPieces = white ? game.getWhitePieces() : game.getBlackPieces();
+        long enemyPieces = white ? game.getBlackPieces() : game.getWhitePieces();
+        long occupied = ownPieces | enemyPieces;
 
-            // checks capture
-            if (file != 0 && game.isOccupied(pos + (m * 7), !white)) availableMoves |= bitboard(pos + (m * 7));
-            if (file != 7 && game.isOccupied(pos + (m * 9), !white)) availableMoves |= bitboard(pos + (m * 9));
+        if (white) {
+            // single forward move
+            moves |= (pawn << 8) & ~occupied;
+
+            // double forward move
+            if (isPawnOnStartingPosition(pos, true)) {
+                long singlePush = (pawn << 8) & ~occupied;
+                moves |= (singlePush << 8) & ~occupied;
+            }
+
+            // captures
+            moves |= (pawn << 7) & NOT_H_FILE & enemyPieces;
+            moves |= (pawn << 9) & NOT_A_FILE & enemyPieces;
+
+        } else {
+            // single forward move
+            moves |= (pawn >>> 8) & ~occupied;
+
+            // double forward move
+            if (isPawnOnStartingPosition(pos, false)) {
+                long singlePush = (pawn >>> 8) & ~occupied;
+                moves |= (singlePush >>> 8) & ~occupied;
+            }
+
+            // captures
+            moves |= (pawn >>> 7) & NOT_A_FILE & enemyPieces;
+            moves |= (pawn >>> 9) & NOT_H_FILE & enemyPieces;
         }
 
-        return availableMoves;
+        return moves;
     }
 
     private boolean isPawnOnStartingPosition(int pos, boolean white) {
