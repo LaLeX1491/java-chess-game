@@ -12,11 +12,6 @@ import lombok.Data;
 @Data
 public class MoveGenerator implements BitBoard {
 
-    private static final long NOT_A_FILE = 0xfefefefefefefefeL;
-    private static final long NOT_AB_FILE = 0xfcfcfcfcfcfcfcL;
-    private static final long NOT_H_FILE = 0x7f7f7f7f7f7f7f7fL;
-    private static final long NOT_GH_FILE = 0x3f3f3f3f3f3f3f3fL;
-
     private final Game game;
 
     public long generateMoves(int pos) {
