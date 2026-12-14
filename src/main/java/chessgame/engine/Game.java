@@ -1,7 +1,6 @@
 package chessgame.engine;
 
 import lombok.Data;
-import lombok.NonNull;
 
 /**
  * This file holds the bitmaps of the game.
