@@ -36,7 +36,10 @@ public class Game {
         // init black
         blackPawns = bitboard(48,49,50,51,52,53,54,55);
         blackKnights = bitboard(57,62);
-        blackBishops = bitboard()
+        blackBishops = bitboard(58, 61);
+        blackRooks = bitboard(56, 63);
+        blackQueens = bitboard(59);
+        blackKing = bitboard(60);
     }
 
     private long bitboard(int @NonNull ...squares) {
