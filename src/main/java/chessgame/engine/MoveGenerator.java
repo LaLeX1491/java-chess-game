@@ -12,6 +12,11 @@ import lombok.Data;
 @Data
 public class MoveGenerator implements BitBoard {
 
+    private static final long NOT_A_FILE = 0xfefefefefefefefeL;
+    private static final long NOT_AB_FILE = 0xfcfcfcfcfcfcfcL;
+    private static final long NOT_H_FILE = 0x7f7f7f7f7f7f7f7fL;
+    private static final long NOT_GH_FILE = 0x3f3f3f3f3f3f3f3fL;
+
     private final Game game;
 
     public long generateMoves(int pos) {
@@ -19,9 +24,40 @@ public class MoveGenerator implements BitBoard {
         boolean white = game.isOccupiedByWhite(pos);
 
         long pawnMoves = generatePawnMoves(pos, white);
-        if(pawnMoves > 1) return generatePawnMoves(pos, white);
+        if(pawnMoves > 1) return pawnMoves;
+
+        long knightMoves = generateKnightMoves(pos, white);
+        if(knightMoves > 1) return knightMoves;
 
         return 0L;
+    }
+
+    /**
+     * Method for generating all available knight moves
+     * <p>
+     * Creates a new 64-bit bitboard with a single bit set at the knight's position.
+     * It then shifts this bitboard in all eight possible directions and applies file masks
+     * to prevent moves from wrapping around the edges of the chessboard.
+     * Finally, it removes all squares occupied by pieces of the same color.
+     * @param pos position of the knight
+     * @return bitmap with all available moves
+     */
+    public long generateKnightMoves(int pos, boolean white) {
+        long knight = 1L << pos;
+
+        long moves = (
+                ((knight << 17) & NOT_A_FILE) |
+                        ((knight << 15) & NOT_H_FILE) |
+                        ((knight << 10) & NOT_AB_FILE) |
+                        ((knight << 6) & NOT_GH_FILE) |
+                        ((knight >>> 17) & NOT_H_FILE) |
+                        ((knight >>> 15) & NOT_A_FILE) |
+                        ((knight >>> 10) & NOT_GH_FILE) |
+                        ((knight >>> 6) & NOT_AB_FILE)
+        );
+
+        if(white) return moves & ~game.getWhitePieces();
+        return moves & ~game.getBlackPieces();
     }
 
     /**
