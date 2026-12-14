@@ -1,5 +1,6 @@
 package chessgame.engine;
 
+import lombok.Data;
 import lombok.NonNull;
 
 /**
@@ -8,6 +9,7 @@ import lombok.NonNull;
  * @author Max Schröder
  * @version 1.0
  */
+@Data
 public class Game {
 
     private long whitePawns;
