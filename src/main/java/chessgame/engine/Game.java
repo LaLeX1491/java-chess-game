@@ -25,8 +25,8 @@ public class Game implements BitBoard {
     private long whiteKing;
     private long blackKing;
 
-    private long whitePieces = whitePawns | whiteKnights | whiteBishops | whiteRooks | whiteQueens | whiteKing;
-    private long blackPieces = blackPawns | blackKnights | blackBishops | blackRooks | blackQueens | blackKing;
+    private long whitePieces;
+    private long blackPieces;
 
     public Game() {
         init();
@@ -47,6 +47,9 @@ public class Game implements BitBoard {
         blackRooks = bitboard(56, 63);
         blackQueens = bitboard(60);
         blackKing = bitboard(59);
+
+        whitePieces = whitePawns | whiteKnights | whiteBishops | whiteRooks | whiteQueens | whiteKing;
+        blackPieces = blackPawns | blackKnights | blackBishops | blackRooks | blackQueens | blackKing;
     }
 
     /**
