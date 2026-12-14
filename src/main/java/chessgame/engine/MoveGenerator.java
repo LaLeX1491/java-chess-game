@@ -21,8 +21,37 @@ public record MoveGenerator(Game game) implements BitBoard {
         if (game.isOccupiedByBishop(pos)) return generateBishopMoves(pos);
         if (game.isOccupiedByRook(pos)) return generateRookMoves(pos);
         if (game.isOccupiedByQueen(pos)) return generateQueenMoves(pos);
+        if (game.isOccupiedByKing(pos)) return generateKingMoves(pos, white);
 
         return 0L;
+    }
+
+    /**
+     * Generates all possible king moves in every direction.
+     * <p>
+     * For algorithm description check {@link #generateKnightMoves} description.
+     * <p>
+     * <b>Check check is not implemented here!</b>
+     * @param pos - 0-63 figure position
+     * @param white boolean if figure is white or black
+     * @return bitboard containing all available moves
+     */
+    public long generateKingMoves(int pos, boolean white) {
+        long king = 1L << pos;
+
+        long moves = (
+                ((king << 1) & NOT_A_FILE) |
+                        ((king << 9) & NOT_H_FILE) |
+                        ((king << 7) & NOT_AB_FILE) |
+                        ((king << 8) & NOT_GH_FILE) |
+                        ((king >>> 1) & NOT_H_FILE) |
+                        ((king >>> 9) & NOT_A_FILE) |
+                        ((king >>> 7) & NOT_GH_FILE) |
+                        ((king >>> 8) & NOT_AB_FILE)
+        );
+
+        if (white) return moves & ~game.getWhitePieces();
+        return moves & ~game.getBlackPieces();
     }
 
     /**
