@@ -49,6 +49,36 @@ public class Game {
         blackKing = bitboard(59);
     }
 
+    /**
+     * Util method for checking, if a square is occupied.
+     * <p>
+     * The occupied methods are working, because they're comparing the bitmap with a new 64bit bitmap in wich
+     * only the position to check is set. Since the bitwise AND operation on the combined bitmap yields either 1 or 0, it can be used to determine whether the bit at position `pos` is set.
+     * @param pos 0-63 field index
+     * @return boolean if occupied or not
+     */
+    public boolean isOccupied(int pos) {
+        return isOccupiedByWhite(pos) || isOccupiedByBlack(pos);
+    }
+
+    /**
+     * Util method for checking, if a square is occupied by white
+     * @param pos 0-63 field index
+     * @return boolean if occupied or not
+     */
+    public boolean isOccupiedByWhite(int pos) {
+        return (whitePieces & (1L << pos)) != 0;
+    }
+
+    /**
+     * Util method for checking, if a square is occupied by black
+     * @param pos 0-63 field index
+     * @return boolean if occupied or not
+     */
+    public boolean isOccupiedByBlack(int pos) {
+        return (blackPieces & (1L << pos)) != 0;
+    }
+
     private long bitboard(int @NonNull ...squares) {
         long result = 0L;
 
