@@ -10,7 +10,7 @@ import lombok.NonNull;
  * @version 1.0
  */
 @Data
-public class Game {
+public class Game implements BitBoard {
 
     private long whitePawns;
     private long blackPawns;
@@ -88,16 +88,6 @@ public class Game {
      */
     public boolean isOccupiedByBlack(int pos) {
         return (blackPieces & (1L << pos)) != 0;
-    }
-
-    private long bitboard(int @NonNull ...squares) {
-        long result = 0L;
-
-        for (int square : squares) {
-            result |= (1L << square);
-        }
-
-        return result;
     }
 
 }
