@@ -131,6 +131,8 @@ public class ChessBoardUI extends JPanel {
             int y = c.getY() * TILE_SIZE;
 
             g.setColor(new Color(0, 255, 0, 80));
+            ChessPiece p = board.getPiece(c.getX(), c.getY());
+            if(p != null && !p.getColor().equals(game.getCurrentTurn())) g.setColor(new Color(255, 0, 0, 90));
 
             int markerSize = TILE_SIZE / 4;
 
