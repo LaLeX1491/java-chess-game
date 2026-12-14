@@ -25,6 +25,9 @@ public class Game {
     private long whiteKing;
     private long blackKing;
 
+    private long whitePieces = whitePawns | whiteKnights | whiteBishops | whiteRooks | whiteQueens | whiteKing;
+    private long blackPieces = blackPawns | blackKnights | blackBishops | blackRooks | blackQueens | blackKing;
+
     public Game() {
         init();
     }
