@@ -92,4 +92,58 @@ public class Game implements BitBoard {
         return (blackPieces & (1L << pos)) != 0;
     }
 
+    /**
+     * Util method for checking, if a square is occupied by a pawn
+     * @param pos - 0-63 field index
+     * @return boolean if occupied or not
+     */
+    public boolean isOccupiedByPawn(int pos) {
+        return ((whitePawns | blackPawns) & (1L << pos)) != 0;
+    }
+
+    /**
+     * Util method for checking, if a square is occupied by a knight
+     * @param pos - 0-63 field index
+     * @return boolean if occupied or not
+     */
+    public boolean isOccupiedByKnight(int pos) {
+        return ((whiteKnights | blackKnights) & (1L << pos)) != 0;
+    }
+
+    /**
+     * Util method for checking, if a square is occupied by a bishop
+     * @param pos - 0-63 field index
+     * @return boolean if occupied or not
+     */
+    public boolean isOccupiedByBishop(int pos) {
+        return ((whiteBishops | blackBishops) & (1L << pos)) != 0;
+    }
+
+    /**
+     * Util method for checking, if a square is occupied by a rook
+     * @param pos - 0-63 field index
+     * @return boolean if occupied or not
+     */
+    public boolean isOccupiedByRook(int pos) {
+        return ((whiteRooks | blackRooks) & (1L << pos)) != 0;
+    }
+
+    /**
+     * Util method for checking, if a square is occupied by a queen
+     * @param pos - 0-63 field index
+     * @return boolean if occupied or not
+     */
+    public boolean isOccupiedByQueen(int pos) {
+        return ((whiteQueens | blackQueens) & (1L << pos)) != 0;
+    }
+
+    /**
+     * Util method for checking, if a square is occupied by a king
+     * @param pos - 0-63 field index
+     * @return boolean if occupied or not
+     */
+    public boolean isOccupiedByKing(int pos) {
+        return ((whiteKing | blackKing) & (1L << pos)) != 0;
+    }
+
 }
