@@ -62,6 +62,17 @@ public class Game {
     }
 
     /**
+     * Util method for checking, if a square is occupied by white or black
+     * @param pos 0-63 field index
+     * @param white boolean if check for white or black
+     * @return boolean if occupied or not
+     */
+    public boolean isOccupied(int pos, boolean white) {
+        if (white) return isOccupiedByWhite(pos);
+        return isOccupiedByBlack(pos);
+    }
+
+    /**
      * Util method for checking, if a square is occupied by white
      * @param pos 0-63 field index
      * @return boolean if occupied or not
