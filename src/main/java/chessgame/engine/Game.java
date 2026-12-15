@@ -55,6 +55,25 @@ public class Game implements BitBoard {
     }
 
     /**
+     * Finds the piece type at a given board position.
+     *
+     * @param pos board position (0-63)
+     * @return the piece type or null if no piece is present
+     */
+    public PieceType getPieceType(int pos) {
+        long mask = 1L << pos;
+
+        if ((whitePawns & mask) != 0 || (blackPawns & mask) != 0) return PieceType.PAWN;
+        if ((whiteKnights & mask) != 0 || (blackKnights & mask) != 0) return PieceType.KNIGHT;
+        if ((whiteBishops & mask) != 0 || (blackBishops & mask) != 0) return PieceType.BISHOP;
+        if ((whiteRooks & mask) != 0 || (blackRooks & mask) != 0) return PieceType.ROOK;
+        if ((whiteQueens & mask) != 0 || (blackQueens & mask) != 0) return PieceType.QUEEN;
+        if ((whiteKing & mask) != 0 || (blackKing & mask) != 0) return PieceType.KING;
+
+        return null;
+    }
+
+    /**
      * Util method for checking, if a square is occupied.
      * <p>
      * The occupied methods are working, because they're comparing the bitmap with a new 64bit bitmap in wich
