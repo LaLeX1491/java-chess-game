@@ -1,6 +1,9 @@
 package chessgame.engine;
 
 import lombok.Data;
+import lombok.NonNull;
+
+import static chessgame.engine.PieceType.*;
 
 /**
  * This file holds the bitmaps of the game.
@@ -11,22 +14,23 @@ import lombok.Data;
 @Data
 public class Game implements BitBoard {
 
-    private long whitePawns;
-    private long blackPawns;
-    private long whiteKnights;
-    private long blackKnights;
-    private long whiteBishops;
-    private long blackBishops;
-    private long whiteRooks;
-    private long blackRooks;
-    private long whiteQueens;
-    private long blackQueens;
-    private long whiteKing;
-    private long blackKing;
+    /**
+     * Array holding the bitboards for all pieces
+     * <p>
+     * 0-7 for the pieces. See {@link PieceType} for index.
+     */
+    private final long[] pieceBitboards = new long[7];
 
-    private long whitePieces;
-    private long blackPieces;
+    /**
+     * Array holding the bitboards for all pieces
+     * <p>
+     * 0 = white / 1 = black
+     */
+    private final long[] colorBitboards = new long[2];
 
+    /**
+     * Game stats independent of the positions / bitboards
+     */
     private final GameStats stats;
 
     public Game() {
@@ -35,42 +39,66 @@ public class Game implements BitBoard {
     }
 
     public void init() {
-        // init white
-        whitePawns = bitboard(8,9,10,11,12,13,14,15);
-        whiteKnights = bitboard(1,6);
-        whiteBishops = bitboard(2,5);
-        whiteRooks = bitboard(0, 7);
-        whiteQueens = bitboard(3);
-        whiteKing = bitboard(4);
-        // init black
-        blackPawns = bitboard(48,49,50,51,52,53,54,55);
-        blackKnights = bitboard(57,62);
-        blackBishops = bitboard(58, 61);
-        blackRooks = bitboard(56, 63);
-        blackQueens = bitboard(59);
-        blackKing = bitboard(60);
+        // init pieces
+        pieceBitboards[PAWN.ordinal()] = bitboard(8,9,10,11,12,13,14,15,48,49,50,51,52,53,54,55);
+        pieceBitboards[KNIGHT.ordinal()] = bitboard(1,6,57,62);
+        pieceBitboards[BISHOP.ordinal()] = bitboard(2,5,58,61);
+        pieceBitboards[ROOK.ordinal()] = bitboard(0,7,56,63);
+        pieceBitboards[QUEEN.ordinal()] = bitboard(3,59);
+        pieceBitboards[KING.ordinal()] = bitboard(4,60);
 
-        whitePieces = whitePawns | whiteKnights | whiteBishops | whiteRooks | whiteQueens | whiteKing;
-        blackPieces = blackPawns | blackKnights | blackBishops | blackRooks | blackQueens | blackKing;
+        // init colors
+        colorBitboards[0] = bitboard(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15);
+        colorBitboards[1] = bitboard(48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63);
+    }
+
+    private long getBitboard(@NonNull PieceType p) {
+        return pieceBitboards[p.ordinal()];
+    }
+
+    private long getBitboard(boolean white) {
+        return colorBitboards[white ? 0 : 1];
     }
 
     /**
-     * Finds the piece type at a given board position.
-     *
-     * @param pos board position (0-63)
-     * @return the piece type or null if no piece is present
+     * Util method returning the {@link PieceType} of a piece at a certain position
+     * @param pos 0-63 position
+     * @return pieceType / null if no piece
      */
-    public PieceType getPieceType(int pos) {
+    public PieceType getType(int pos) {
         long mask = 1L << pos;
 
-        if ((whitePawns & mask) != 0 || (blackPawns & mask) != 0) return PieceType.PAWN;
-        if ((whiteKnights & mask) != 0 || (blackKnights & mask) != 0) return PieceType.KNIGHT;
-        if ((whiteBishops & mask) != 0 || (blackBishops & mask) != 0) return PieceType.BISHOP;
-        if ((whiteRooks & mask) != 0 || (blackRooks & mask) != 0) return PieceType.ROOK;
-        if ((whiteQueens & mask) != 0 || (blackQueens & mask) != 0) return PieceType.QUEEN;
-        if ((whiteKing & mask) != 0 || (blackKing & mask) != 0) return PieceType.KING;
+        for (int i = 0; i <= 7; i++) {
+            if((pieceBitboards[i] & mask) != 0) return PieceType.values()[i];
+        }
 
         return null;
+    }
+
+    /**
+     * Util method returning the color of a piece at a certain position
+     * @param pos 0-63 position
+     * @return true = white / false = black / null = no piece
+     */
+    public Boolean getColor(int pos) {
+        long mask = 1L << pos;
+
+        if((colorBitboards[0] & mask) != 0) return true;
+        if((colorBitboards[1] & mask) != 0) return false;
+
+        return null;
+    }
+
+    /**
+     * Returns the bitboard for a specific piece type and color.
+     *
+     * @param pieceType the requested piece type
+     * @param white true for white, false for black
+     * @return the corresponding bitboard
+     */
+    public long getPieces(@NonNull PieceType pieceType, boolean white) {
+        int colorIndex = white ? 0 : 1;
+        return pieceBitboards[pieceType.ordinal()] & colorBitboards[colorIndex];
     }
 
     /**
@@ -102,7 +130,7 @@ public class Game implements BitBoard {
      * @return boolean if occupied or not
      */
     public boolean isOccupiedByWhite(int pos) {
-        return (whitePieces & (1L << pos)) != 0;
+        return (getBitboard(true) & (1L << pos)) != 0;
     }
 
     /**
@@ -111,7 +139,7 @@ public class Game implements BitBoard {
      * @return boolean if occupied or not
      */
     public boolean isOccupiedByBlack(int pos) {
-        return (blackPieces & (1L << pos)) != 0;
+        return (getBitboard(false) & (1L << pos)) != 0;
     }
 
     /**
@@ -120,7 +148,7 @@ public class Game implements BitBoard {
      * @return boolean if occupied or not
      */
     public boolean isOccupiedByPawn(int pos) {
-        return ((whitePawns | blackPawns) & (1L << pos)) != 0;
+        return (getBitboard(PAWN) & (1L << pos)) != 0;
     }
 
     /**
@@ -129,7 +157,7 @@ public class Game implements BitBoard {
      * @return boolean if occupied or not
      */
     public boolean isOccupiedByKnight(int pos) {
-        return ((whiteKnights | blackKnights) & (1L << pos)) != 0;
+        return (getBitboard(KNIGHT) & (1L << pos)) != 0;
     }
 
     /**
@@ -138,7 +166,7 @@ public class Game implements BitBoard {
      * @return boolean if occupied or not
      */
     public boolean isOccupiedByBishop(int pos) {
-        return ((whiteBishops | blackBishops) & (1L << pos)) != 0;
+        return (getBitboard(BISHOP) & (1L << pos)) != 0;
     }
 
     /**
@@ -147,7 +175,7 @@ public class Game implements BitBoard {
      * @return boolean if occupied or not
      */
     public boolean isOccupiedByRook(int pos) {
-        return ((whiteRooks | blackRooks) & (1L << pos)) != 0;
+        return (getBitboard(ROOK) & (1L << pos)) != 0;
     }
 
     /**
@@ -156,7 +184,7 @@ public class Game implements BitBoard {
      * @return boolean if occupied or not
      */
     public boolean isOccupiedByQueen(int pos) {
-        return ((whiteQueens | blackQueens) & (1L << pos)) != 0;
+        return (getBitboard(QUEEN) & (1L << pos)) != 0;
     }
 
     /**
@@ -165,7 +193,15 @@ public class Game implements BitBoard {
      * @return boolean if occupied or not
      */
     public boolean isOccupiedByKing(int pos) {
-        return ((whiteKing | blackKing) & (1L << pos)) != 0;
+        return (getBitboard(KING) & (1L << pos)) != 0;
+    }
+
+    public long getWhitePieces() {
+        return getBitboard(true);
+    }
+
+    public long getBlackPieces() {
+        return getBitboard(false);
     }
 
     /**

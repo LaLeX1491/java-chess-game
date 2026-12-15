@@ -3,6 +3,7 @@ package chessgame.ui;
 
 import chessgame.engine.Game;
 import chessgame.engine.MoveGenerator;
+import chessgame.engine.PieceType;
 
 import javax.swing.*;
 import java.awt.*;
@@ -104,20 +105,20 @@ public class ChessBoardUI extends JPanel {
      */
     private void drawPieces(Graphics g) {
         // White pieces
-        drawPiece(g, game.getWhitePawns(), "/pieces/pl.png");
-        drawPiece(g, game.getWhiteKnights(), "/pieces/nl.png");
-        drawPiece(g, game.getWhiteBishops(), "/pieces/bl.png");
-        drawPiece(g, game.getWhiteRooks(), "/pieces/rl.png");
-        drawPiece(g, game.getWhiteQueens(), "/pieces/ql.png");
-        drawPiece(g, game.getWhiteKing(), "/pieces/kl.png");
+        drawPiece(g, game.getPieces(PieceType.PAWN, true), "/pieces/pl.png");
+        drawPiece(g, game.getPieces(PieceType.KNIGHT, true), "/pieces/nl.png");
+        drawPiece(g, game.getPieces(PieceType.BISHOP, true), "/pieces/bl.png");
+        drawPiece(g, game.getPieces(PieceType.ROOK, true), "/pieces/rl.png");
+        drawPiece(g, game.getPieces(PieceType.QUEEN, true), "/pieces/ql.png");
+        drawPiece(g, game.getPieces(PieceType.KING, true), "/pieces/kl.png");
 
         // Black pieces
-        drawPiece(g, game.getBlackPawns(), "/pieces/pd.png");
-        drawPiece(g, game.getBlackKnights(), "/pieces/nd.png");
-        drawPiece(g, game.getBlackBishops(), "/pieces/bd.png");
-        drawPiece(g, game.getBlackRooks(), "/pieces/rd.png");
-        drawPiece(g, game.getBlackQueens(), "/pieces/qd.png");
-        drawPiece(g, game.getBlackKing(), "/pieces/kd.png");
+        drawPiece(g, game.getPieces(PieceType.PAWN, false), "/pieces/pd.png");
+        drawPiece(g, game.getPieces(PieceType.KNIGHT, false), "/pieces/nd.png");
+        drawPiece(g, game.getPieces(PieceType.BISHOP, false), "/pieces/bd.png");
+        drawPiece(g, game.getPieces(PieceType.ROOK, false), "/pieces/rd.png");
+        drawPiece(g, game.getPieces(PieceType.QUEEN, false), "/pieces/qd.png");
+        drawPiece(g, game.getPieces(PieceType.KING, false), "/pieces/kd.png");
     }
 
     /**
