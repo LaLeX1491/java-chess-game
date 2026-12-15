@@ -4,14 +4,14 @@ package chessgame.engine;
 import lombok.NonNull;
 
 public record Move(
-        ChessPiece movingPiece,
+        PieceType movingPiece,
         int to,
         boolean capture,
         boolean check,
         boolean checkmate,
         boolean kingsideCastle,
         boolean queensideCastle,
-        ChessPiece promotingTo
+        PieceType promotingTo
 ) {
 
     /**
@@ -50,7 +50,7 @@ public record Move(
 
     public Move(boolean kingsideCastle, boolean queensideCastle) {
         this(
-                ChessPiece.KING,
+                PieceType.KING,
                 -1,
                 false,
                 false,
@@ -110,7 +110,7 @@ public record Move(
         String prefix = s.substring(0, s.length() - 2)
                 .replace("x", "");
 
-        ChessPiece promotingTo = null;
+        PieceType promotingTo = null;
 
         int promotionIndex = prefix.indexOf('=');
 
@@ -121,20 +121,20 @@ public record Move(
                 throw new IllegalArgumentException("Invalid promotion notation.");
             }
 
-            promotingTo = ChessPiece.parse(promotion);
+            promotingTo = PieceType.parse(promotion);
             prefix = prefix.substring(0, promotionIndex);
 
-            if (promotingTo == ChessPiece.PAWN || promotingTo == ChessPiece.KING) {
+            if (promotingTo == PieceType.PAWN || promotingTo == PieceType.KING) {
                 throw new IllegalArgumentException("Invalid promotion piece.");
             }
         }
 
-        ChessPiece piece;
+        PieceType piece;
 
         if (!prefix.isEmpty() && "KQRBN".contains(prefix.substring(0, 1))) {
-            piece = ChessPiece.parse(prefix.substring(0, 1));
+            piece = PieceType.parse(prefix.substring(0, 1));
         } else {
-            piece = ChessPiece.PAWN;
+            piece = PieceType.PAWN;
         }
 
         return new Move(

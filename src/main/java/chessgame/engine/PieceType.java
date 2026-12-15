@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.NonNull;
 
 @Getter
-public enum ChessPiece {
+public enum PieceType {
     PAWN("", 100),
     KNIGHT("N", 300),
     BISHOP("B", 300),
@@ -15,12 +15,12 @@ public enum ChessPiece {
     private final String prefix;
     private final int value;
 
-    ChessPiece(String prefix, int value) {
+    PieceType(String prefix, int value) {
         this.prefix = prefix;
         this.value = value;
     }
 
-    public static ChessPiece parse(@NonNull String prefix) {
+    public static PieceType parse(@NonNull String prefix) {
         return switch (prefix.toUpperCase()) {
             case "N" -> KNIGHT;
             case "B" -> BISHOP;

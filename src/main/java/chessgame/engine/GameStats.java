@@ -13,19 +13,19 @@ import java.util.*;
 @Data
 public class GameStats {
 
-    private final Map<Boolean, Map<ChessPiece, Integer>> capturedPieces =
+    private final Map<Boolean, Map<PieceType, Integer>> capturedPieces =
             new HashMap<>();
 
     private List<Move> moves = new ArrayList<>();
 
     public GameStats() {
         // initialize captured pieces map
-        capturedPieces.put(true, new EnumMap<>(ChessPiece.class));
-        capturedPieces.put(false, new EnumMap<>(ChessPiece.class));
+        capturedPieces.put(true, new EnumMap<>(PieceType.class));
+        capturedPieces.put(false, new EnumMap<>(PieceType.class));
 
         // reset map
         for (boolean white : new boolean[]{true, false}) {
-            for (ChessPiece piece : ChessPiece.values()) {
+            for (PieceType piece : PieceType.values()) {
                 capturedPieces.get(white).put(piece, 0);
             }
         }
@@ -37,7 +37,7 @@ public class GameStats {
      * @param white whether the capturing player is white
      * @param piece captured piece
      */
-    public void addCapturedPiece(boolean white, ChessPiece piece) {
+    public void addCapturedPiece(boolean white, PieceType piece) {
         capturedPieces.get(white).merge(piece, 1, Integer::sum);
     }
 
@@ -48,7 +48,7 @@ public class GameStats {
      * @param piece piece type
      * @return number of captured pieces
      */
-    public int getCapturedPieces(boolean white, ChessPiece piece) {
+    public int getCapturedPieces(boolean white, PieceType piece) {
         return capturedPieces.get(white).get(piece);
     }
 
@@ -68,7 +68,7 @@ public class GameStats {
      * @return total material value
      */
     private int getMaterialScore(boolean white) {
-        Map<ChessPiece, Integer> pieces = capturedPieces.get(white);
+        Map<PieceType, Integer> pieces = capturedPieces.get(white);
 
         return pieces.entrySet().stream()
                 .mapToInt(entry -> entry.getKey().getValue() * entry.getValue())
