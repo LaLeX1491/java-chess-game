@@ -27,8 +27,11 @@ public class Game implements BitBoard {
     private long whitePieces;
     private long blackPieces;
 
+    private final GameStats stats;
+
     public Game() {
         init();
+        this.stats = new GameStats();
     }
 
     public void init() {
