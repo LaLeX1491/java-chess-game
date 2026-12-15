@@ -149,4 +149,19 @@ public class Game implements BitBoard {
         return ((whiteKing | blackKing) & (1L << pos)) != 0;
     }
 
+    /**
+     * Moves a piece from one position to another on a bitboard.
+     *
+     * @param bitboard the bitboard to modify
+     * @param from source position (0-63)
+     * @param to target position (0-63)
+     * @return the updated bitboard
+     */
+    private long movePiece(long bitboard, int from, int to) {
+        bitboard &= ~(1L << from);
+        bitboard |= (1L << to);
+
+        return bitboard;
+    }
+
 }
